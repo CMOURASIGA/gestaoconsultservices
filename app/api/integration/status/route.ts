@@ -1,0 +1,2 @@
+import {NextResponse} from "next/server";
+export function GET(){const base=Boolean(process.env.DATABASE_URL&&process.env.NEXUS_ORIGIN&&Buffer.from(process.env.NEXUS_TOKEN_KEY||"","base64").length===32);return NextResponse.json({configured:base,google:base&&Boolean(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET),microsoft:base&&Boolean(process.env.MICROSOFT_CLIENT_ID&&process.env.MICROSOFT_CLIENT_SECRET),mode:"configuration-only"},{headers:{"Cache-Control":"no-store"}});}
