@@ -1,2 +1,2 @@
-# Checkpoint 0.1
-Shell, componentes e tokens do Commander, configurações demonstrativas, Kanban com criação e mudança de etapa, conversão de e-mail simulado em tarefa. Financeiro e Atlas são estados informativos. OAuth, banco, sincronização, IA real e importação pendentes. LocalStorage apenas para demonstração. Build e testes não executados. Não pronto para produção.
+# Checkpoint 0.2
+UX-002 disponível anteriormente. Backend 001: schema PostgreSQL, OAuth Google/Microsoft, sessão, criptografia, endpoints iniciais. UI de vinculação e importação CSV demonstrativa (prévia, duplicidade, validação, baixa local, valores ocultos). Backend não provisionado; não inserir dados reais. Pendentes: persistência real na UI, sincronização completa, envio, revogação, RLS com role dedicada, XLSX/Sheets, Atlas, testes integrados, credenciais OAuth e domínio estável.
