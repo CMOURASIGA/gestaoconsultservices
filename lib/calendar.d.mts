@@ -1,0 +1,2 @@
+export function chooseCalendars(rows:any[],provider:"google"|"microsoft",limit?:number):{calendars:{id:string;name:string}[];partial:boolean};
+export function combineCalendar(groups:{items?:any[];partial?:boolean;failed?:boolean}[],partial?:boolean):{items:any[];partial:boolean;failedCalendars:number};
