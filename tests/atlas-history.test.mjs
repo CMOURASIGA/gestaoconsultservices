@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import {normalizeTurn,historyName,isHistoryName} from "../lib/atlas-history.mjs";
+test("history names separate chat records from credentials and sessions",()=>{const name=historyName(1796390400000,"00000000-0000-4000-8000-000000000000");assert.equal(isHistoryName(name),true);assert.equal(isHistoryName("nexus-session-x"),false);assert.equal(isHistoryName("nexus-connection-x"),false);});
+test("only approved fields persisted",()=>{const t=normalizeTurn({question:"Q",answer:"A",skill:"agenda",mode:"local",token:"SECRET"});assert.equal(t.question,"Q");assert.equal(t.token,undefined);assert.throws(()=>normalizeTurn({question:"Q",answer:"A",skill:"agenda",mode:"demo"}));});
+test("limits and invalid turns fail closed",()=>{assert.throws(()=>normalizeTurn({question:"x".repeat(501),answer:"A",skill:"agenda",mode:"local"}));assert.throws(()=>historyName(1,"bad"));});
