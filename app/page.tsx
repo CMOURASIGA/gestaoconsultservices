@@ -2,7 +2,7 @@
 import {useEffect,useState,type FormEvent} from "react";
 import {PageIntro,SurfaceCard,MetricCard,StatusPill,SectionLabel} from "../components/ui/workspace-primitives";
 import {AtlasPanel} from "../components/atlas-panel";
-import {LiveWorkspace from "../components/live-workspace";
+import {LiveWorkspace} from "../components/live-workspace";
 import {FinancePanel} from "../components/finance-panel";
 import {ConnectionPanel} from "../components/connection-panel";
 import {NavIcon} from "../components/ui/nav-icon";
