@@ -1,0 +1,12 @@
+export type MailFolder="inbox"|"sent"|"drafts"|"archive"|"spam"|"trash";
+export const mailFolders:Readonly<Record<MailFolder,string>>;
+export function isMailFolder(v:unknown):v is MailFolder;
+export function gmailFolderParams(folder:MailFolder):Record<string,string>;
+export function graphFolder(folder:MailFolder):string;
+export function graphPageUrl(value:string,folder:MailFolder):string;
+export function imapFolder(folders:{path:string;specialUse?:string;flags?:Set<string>}[],folder:MailFolder):string;
+export function imapFolderId(folder:MailFolder,pathHash:string,validity:unknown,uid:unknown):string;
+export function parseFolderMessage(id:unknown):{folder:MailFolder;validity:string;uid:string;pathHash:string|null};
+export function validMailCursor(c:unknown,uid:string,connection:string,folder:MailFolder,now?:number):boolean;
+export function mergeMailItems<T extends {connection:{id:string};id:string}>(old:T[],added:T[]):T[];
+export function mailSendState(provider:string,enabled:{mail?:boolean;mailSend?:boolean},scopes:unknown,global:boolean,mail:boolean):"smtp_pending"|"blocked"|"ready"|"consent_required";
