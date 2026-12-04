@@ -8,7 +8,8 @@
     "start": "next start",
     "typecheck": "tsc --noEmit",
     "test": "node --test tests/*.test.mjs",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "preview:local": "node scripts/preview-local.mjs"
   },
   "dependencies": {
     "next": "^15.3.2",
