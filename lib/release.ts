@@ -1,1 +1,1 @@
-export const releaseLabel="v0.7.1 · HOM 019";
+export const releaseLabel="v0.7.2 · HOM 020";
