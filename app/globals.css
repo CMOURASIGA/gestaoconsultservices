@@ -7,3 +7,5 @@ header{align-items:center;background:white;border:1px solid var(--border);border
 @media(max-width:760px){.nexus-live,.nexus-live.compact{display:block;height:auto;overflow:visible}.nexus-live>main{height:auto;overflow:visible;padding:0 12px 16px}.nexus-live .nexus-topbar{position:static;margin:0 -12px 12px;padding:8px 12px}.nexus-topactions{width:100%}.nexus-context{flex:1}.nexus-context select{max-width:100%;width:100%}.nexus-split,.dashboard-grid{grid-template-columns:1fr;height:auto;min-height:0}.nexus-split>article{max-height:60vh}.nexus-live .page-hero h2{font-size:22px}.today-metric strong{font-size:21px}.nexus-live .board{grid-template-columns:repeat(5,minmax(220px,1fr))}.nexus-live .collapsed-board{grid-template-columns:repeat(4,minmax(220px,1fr)) 54px}}
 
 @media(min-width:1000px){.nexus-split.wide-calendar{grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr)}}
+
+.mail-reader{padding-top:12px;min-width:0}.mail-frame{width:100%;height:clamp(360px,55vh,900px);border:1px solid var(--border);border-radius:6px;background:white}.mail-plain{overflow-wrap:anywhere;font-size:15px;line-height:1.6}.nexus-split>article{min-width:0}.nexus-live>main{min-width:0}
