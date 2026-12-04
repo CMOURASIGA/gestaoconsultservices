@@ -1,0 +1,1 @@
+export function selectScope<T extends {id:string;email:string;provider:string}>(accounts:T[],selection:unknown):{id:string;label:string;accounts:T[];corporate?:boolean};export function scopedRecords<T extends {connection_id?:unknown},B>(scope:{id:string;corporate?:boolean},tasks:T[],bills:B[]):{tasks:T[];bills:B[]};
