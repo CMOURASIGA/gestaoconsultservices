@@ -5,6 +5,7 @@ import {AlertsPanel} from "../components/alerts-panel";
 import {AtlasPanel} from "../components/atlas-panel";
 import {LiveWorkspace} from "../components/live-workspace";
 import {FinancePanel} from "../components/finance-panel";
+import {PreferencesPanel} from "../components/preferences-panel";
 import {ConnectionPanel} from "../components/connection-panel";
 import {NavIcon} from "../components/ui/nav-icon";
 import {IconActionButton} from "../components/ui/icon-action-button";
@@ -39,4 +40,4 @@ return <div className={"shell "+(compact?"compact":"")}><aside><div className="b
 {page==="Financeiro"&&<FinancePanel/>}
 {page==="Notificações"&&<AlertsPanel tasks={taskList} bills={[]} onNavigate={setPage}/>}
 {page==="Atlas"&&<AtlasPanel data={{tasks:taskList,bills:[]}} demo/>}
-{page==="Configurações"&&<div className="stack"><ConnectionPanel/>{!live&&<><SurfaceCard><form onSubmit={addAccount}><label>Nome da conta<input name="name" required maxLength={80}/></label><label>Provedor<select name="provider"><option>Google</option><option>Microsoft</option><option>A definir</option></select></label><button className="btn primary">Adicionar configuração</button></form><p className="muted">Configurações locais de demonstração; não são contas autenticadas.</p></SurfaceCard>{accounts.map(a=><SurfaceCard key={a.id}><strong>{a.name}</strong><p className="muted">{a.provider} · Não conectado</p>{(["mail","calendar","tasks"] as const).map(k=><label className="check" key={k}><input type="checkbox" checked={a[k]} onChange={e=>{const checked=e.target.checked;setAccounts(old=>old.map(x=>x.id===a.id?{...x,[k]:checked}:x))}}/>{({mail:"E-mails",calendar:"Calendários",tasks:"Tarefas"})[k]}</label>)}</SurfaceCard>)}</>}</div>}</>}</main></div>}
+{page==="Configurações"&&<div className="stack"><ConnectionPanel/>{live&&<PreferencesPanel/>}{!live&&<><SurfaceCard><form onSubmit={addAccount}><label>Nome da conta<input name="name" required maxLength={80}/></label><label>Provedor<select name="provider"><option>Google</option><option>Microsoft</option><option>A definir</option></select></label><button className="btn primary">Adicionar configuração</button></form><p className="muted">Configurações locais de demonstração; não são contas autenticadas.</p></SurfaceCard>{accounts.map(a=><SurfaceCard key={a.id}><strong>{a.name}</strong><p className="muted">{a.provider} · Não conectado</p>{(["mail","calendar","tasks"] as const).map(k=><label className="check" key={k}><input type="checkbox" checked={a[k]} onChange={e=>{const checked=e.target.checked;setAccounts(old=>old.map(x=>x.id===a.id?{...x,[k]:checked}:x))}}/>{({mail:"E-mails",calendar:"Calendários",tasks:"Tarefas"})[k]}</label>)}</SurfaceCard>)}</>}</div>}</>}</main></div>}

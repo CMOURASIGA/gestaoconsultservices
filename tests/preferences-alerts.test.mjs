@@ -1,0 +1,2 @@
+import test from "node:test";import assert from "node:assert/strict";import {alerts} from "../lib/alerts.mjs";
+test("preferences filter alert categories and horizon",()=>{const tasks=[{id:"a",title:"T",stage:1,due:"2027-01-15"}],bills=[{id:"b",description:"B",due:"2027-01-01"}];assert.deepEqual(alerts(tasks,bills,"2027-01-01",{days:14,showTasks:true,showBills:false}).map(x=>x.id),["task:a"]);assert.deepEqual(alerts(tasks,bills,"2027-01-01",{days:7,showTasks:true,showBills:false}),[]);});
