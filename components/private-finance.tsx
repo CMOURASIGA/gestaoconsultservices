@@ -8,7 +8,7 @@ type Bill={id:string;version:number;description:string;amount_cents:string;due:s
 const fmt=(n:number)=>new Intl.NumberFormat("pt-BR",{style:"currency",currency:"BRL"}).format(n/100);
 const today=()=>new Intl.DateTimeFormat("sv-SE",{timeZone:"America/Sao_Paulo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 export function PrivateFinance({onChanged}:{onChanged:()=>void}){const [bills,setBills]=useState<Bill[]>([]),[raw,setRaw]=useState(""),[preview,setPreview]=useState<FinanceRow[]>([]),[errors,setErrors]=useState<string[]>([]),[notice,setNotice]=useState(""),[hidden,setHidden]=useState(true),[busy,setBusy]=useState(false),[partial,setPartial]=useState(false);
-async function load(){const r=await fetch("/api/finance",{cache:"no-store"});if(!r.ok)throw Error("Leitura indisponível");const d=await r.json();setBills(d.items);setPartial(d.partial);}
+async function load(){const r=await fetch("/api/finance",{cache:"no-store"});if(!r.ok)throw Error("Leitura indisponível");const d=await r.json();if(!Array.isArray(d.items))throw Error("Resposta financeira inválida");setBills(d.items);setPartial(d.partial===true);}
 useEffect(()=>{void load().catch(()=>setNotice("Não foi possível carregar contas."));},[]);
 const date=today(),pending=bills.filter(b=>!b.paid_at),soon=pending.filter(b=>dueStatus(b.due,b.paid_at,date)==="soon"),late=pending.filter(b=>dueStatus(b.due,b.paid_at,date)==="late");
 const total=(x:Bill[])=>hidden?"••••":fmt(x.reduce((s,b)=>s+Number(b.amount_cents),0));

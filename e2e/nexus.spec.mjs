@@ -19,7 +19,7 @@ await page.route("**/api/**",async route=>{const req=route.request(),path=new UR
 await page.goto("/");await expect(page.getByText("Ambiente autenticado")).toBeVisible();await nav(page,"Financeiro").click();await page.getByLabel("Conta de origem da planilha").selectOption("personal");await page.getByRole("button",{name:"Selecionar planilha no Google Drive"}).click();await expect(page.getByRole("button",{name:"Ler aba selecionada"})).toBeVisible();await page.getByRole("button",{name:"Ler aba selecionada"}).click();await expect(page.getByRole("button",{name:"Validar mapeamento e visualizar prévia"})).toBeVisible();expect(seen[0].account).toBe("personal");expect(seen[1].grant).toBe("synthetic-grant");expect(seen[2].grant).toBe("synthetic-grant");});
 
 test("pilot expired session never exposes demo and can recover by retry",async({page})=>{
-let state=401;await page.route("**/api/**",async r=>{const path=new URL(r.request().url()).pathname;const status=path==="/api/workspace"?state:200;const data=path==="/api/integration/status"?{configured:true,google:true,mode:"pilot"}:path==="/api/workspace"&&state===200?{connections:[],tasks:[],bills:[],primaryEmail:"company@example.invalid"}:state===401?{error:"LOGIN_REQUIRED"}:{};await r.fulfill({status,json:data});});
+let state=401;await page.route("**/api/**",async r=>{const path=new URL(r.request().url()).pathname;const status=path==="/api/integration/status"?200:state!==200?state:200;const data=path==="/api/integration/status"?{configured:true,google:true,mode:"pilot"}:state!==200?{error:state===401?"LOGIN_REQUIRED":"BACKEND_UNAVAILABLE"}:path==="/api/workspace"?{connections:[],tasks:[],bills:[],primaryEmail:"company@example.invalid"}:path==="/api/finance"?{items:[],partial:false}:path==="/api/finance/picker"?{available:false}:{};await r.fulfill({status,json:data});});
 await page.goto("/");await expect(page.getByText("Autenticação necessária",{exact:true})).toBeVisible();await expect(page.getByRole("button",{name:"Entrar com Google e preparar planilha privada"})).toBeVisible();await expect(page.getByText("Ambiente demonstrativo")).toHaveCount(0);state=200;await page.getByRole("button",{name:"Tentar novamente"}).click();await expect(page.getByText("Ambiente autenticado")).toBeVisible();await page.reload();await expect(page.getByText("Ambiente autenticado")).toBeVisible();state=503;await nav(page,"Financeiro").click();await expect(page.getByText("Workspace temporariamente indisponível",{exact:true})).toBeVisible();await expect(page.getByText("Importação demonstrativa")).toHaveCount(0);state=200;await page.getByRole("button",{name:"Tentar novamente"}).click();await expect(page.getByText("Ambiente autenticado")).toBeVisible();});
 test("configuration error is not demo",async({page})=>{await page.route("**/api/integration/status",r=>r.fulfill({json:{configured:false,mode:"unavailable"}}));await page.route("**/api/workspace",r=>r.fulfill({status:401,json:{error:"LOGIN_REQUIRED"}}));await page.goto("/");await expect(page.getByText("Workspace temporariamente indisponível",{exact:true})).toBeVisible();await expect(page.getByText("Ambiente demonstrativo")).toHaveCount(0);});
 
@@ -29,4 +29,24 @@ test("login sends same-origin request and handles origin rejection without leavi
  await page.route("**/api/workspace",r=>r.fulfill({status:401,json:{error:"LOGIN_REQUIRED"}}));
  await page.route("**/api/oauth/start",async r=>{received=r.request().headers()["x-nexus-oauth"]==="1"&&r.request().method()==="POST";await r.fulfill({status:403,json:{error:"ORIGIN",canonicalOrigin:"http://localhost:3000"}});});
  await page.goto("/");await page.getByRole("button",{name:"Entrar com Google e preparar planilha privada"}).click();await expect(page.getByRole("alert")).toContainText("O navegador não confirmou a origem autorizada");expect(received).toBe(true);expect(new URL(page.url()).pathname).toBe("/");await expect(page.getByText("Ambiente demonstrativo")).toHaveCount(0);
+});
+
+test("alternative host is normalized before exposing the login form",async({page})=>{
+ await page.route("**/api/integration/status",r=>r.fulfill({json:{configured:true,google:true,mode:"pilot",canonicalOrigin:"http://localhost:3000"}}));
+ await page.route("**/api/workspace",r=>r.fulfill({status:401,json:{error:"LOGIN_REQUIRED"}}));
+ await page.goto("http://127.0.0.1:3000/");
+ await expect(page).toHaveURL("http://localhost:3000/");
+ await expect(page.getByRole("button",{name:"Entrar com Google e preparar planilha privada"})).toBeVisible();
+ await expect(page.getByText("Ambiente demonstrativo")).toHaveCount(0);
+});
+test("successful interactive login redirects only to the expected Google endpoint",async({page})=>{
+ await page.route("**/api/integration/status",r=>r.fulfill({json:{configured:true,google:true,mode:"pilot"}}));
+ await page.route("**/api/workspace",r=>r.fulfill({status:401,json:{error:"LOGIN_REQUIRED"}}));
+ const target="https://accounts.google.com/o/oauth2/v2/auth?state=synthetic";
+ await page.route("**/api/oauth/start",r=>r.fulfill({json:{authorizeUrl:target}}));
+ await page.route("https://accounts.google.com/o/oauth2/v2/auth?*",r=>r.fulfill({contentType:"text/html",body:"<html><body>Consentimento simulado</body></html>"}));
+ await page.goto("/");
+ await page.getByRole("button",{name:"Entrar com Google e preparar planilha privada"}).click();
+ await expect(page).toHaveURL(target);
+ await expect(page.getByText("Consentimento simulado")).toBeVisible();
 });
