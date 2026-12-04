@@ -1,0 +1,2 @@
+# Atlas 001
+Adaptada a separação de especialistas e fallback do Kairos para planejamento, atividades, financeiro, comunicação e agenda. Nesta etapa, diagnóstico determinístico sobre dados carregados, sem LLM, sem envio a terceiros e sem alteração de registros. Consulta de e-mails e agendas pelo assistente, persistência de conversas, memória e provedor generativo permanecem pendentes. Testes de intenção e consistência de dados fazem parte do build. Nenhuma chave de IA é necessária nesta versão.

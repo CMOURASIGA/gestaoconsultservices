@@ -1,12 +1,13 @@
 "use client";
 import {useEffect,useState,type FormEvent} from "react";
+import {AtlasPanel} from "./atlas-panel";
 import {ExternalAction} from "./external-action";
 import {PrivateFinance} from "./private-finance";
 import {SurfaceCard,SectionLabel,StatusPill,MetricCard} from "./ui/workspace-primitives";
 type Connection={id:string;email:string;provider:string;enabled:Record<string,boolean>};
 type Task={id:string;title:string;stage:number;due:string|null;connection_id:string|null;external_ref:string|null};
 type Item={id:string;title:string;detail?:string;when?:string;end?:string;snippet?:string;url?:string;connection:Connection;resource:string};
-type Workspace={connections:Connection[];tasks:Task[];bills:unknown[]};
+type Workspace={connections:Connection[];tasks:Task[];bills:{description:string;due:string;paid_at?:string|null}[]};
 const stages=["Entrada","A fazer","Em execução","Aguardando","Concluído"];
 function safeLink(u?:string){if(!u)return null;try{const x=new URL(u);return x.protocol==="https:"&&["mail.google.com","calendar.google.com","www.google.com","outlook.office.com","outlook.office365.com","outlook.live.com","tasks.google.com"].includes(x.hostname)?x.href:null;}catch{return null}}
 export function LiveWorkspace({page,initial}:{page:string;initial:Workspace}){const [data,setData]=useState(initial),[items,setItems]=useState<Item[]>([]),[message,setMessage]=useState(""),[loading,setLoading]=useState(false),[selection,setSelection]=useState("all"),[selected,setSelected]=useState<Item|null>(null);
@@ -21,5 +22,5 @@ return <div className="stack"><SurfaceCard><div className="toolbar"><StatusPill 
 {page==="Calendários"&&selection!=="all"&&data.connections.some(c=>c.id===selection&&c.enabled.calendar&&c.enabled.calendarWrite)&&<ExternalAction key={selection} kind="event" connection={selection} onDone={()=>void reload().catch(()=>{})}/>}
 {page==="Atividades"&&<><SurfaceCard><form onSubmit={add}><label>Título<input name="title" required maxLength={150}/></label><label>Conta<select name="connection"><option value="">Sem vínculo</option>{data.connections.map(c=><option key={c.id} value={c.id}>{c.email}</option>)}</select></label><label>Prazo<input type="date" name="due"/></label><button className="btn primary">Criar atividade</button></form></SurfaceCard><div className="board">{stages.map((s,i)=><section className={"column stage-"+i} key={s}><strong>{s} · {tasks.filter(t=>t.stage===i).length}</strong>{tasks.filter(t=>t.stage===i).map(t=><SurfaceCard key={t.id}><strong>{t.title}</strong><p className="muted">{t.due?.slice(0,10)||"Sem prazo"}</p><label>Etapa<select value={t.stage} onChange={e=>void mutate("PATCH",{id:t.id,stage:Number(e.target.value)})}>{stages.map((v,j)=><option key={v} value={j}>{v}</option>)}</select></label><button className="btn" onClick={()=>{if(confirm("Excluir atividade local? A origem não será alterada."))void mutate("DELETE",{id:t.id})}}>Excluir</button></SurfaceCard>)}</section>)}</div><SurfaceCard><SectionLabel>Tarefas externas · importar para Kanban</SectionLabel>{items.map(i=><div className="line" key={i.connection.id+"/"+i.id}><span>{i.title} · {i.connection.email}</span><button className="btn" onClick={()=>void mutate("POST",{title:i.title.slice(0,150),connection_id:i.connection.id,external_ref:"tasks:"+i.id,due:/^\d{4}-\d{2}-\d{2}/.test(i.when||"")?i.when?.slice(0,10):null})}>Importar</button></div>)}</SurfaceCard></>}
 {page==="Financeiro"&&<PrivateFinance onChanged={()=>void reload().catch(()=>setMessage("Falha ao atualizar indicadores."))}/>}
-{page==="Atlas"&&<SurfaceCard><SectionLabel>Atlas</SectionLabel><p>Assistente real ainda não habilitado. Nenhum conteúdo é enviado a um provedor de IA.</p></SurfaceCard>}
+{page==="Atlas"&&<AtlasPanel data={{tasks:data.tasks,bills:data.bills,partial:data.tasks.length>=500||data.bills.length>=500}}/>}
 </div>}

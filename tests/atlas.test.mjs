@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {classify,analyze} from "../lib/atlas.mjs";
+test("classificação em português",()=>{assert.equal(classify("Quais contas a pagar?"),"financeiro");assert.equal(classify("Minha reunião"),"agenda");assert.equal(classify("Quais tarefas?"),"atividades");assert.equal(classify("Preciso responder e-mail"),"comunicacao");});
+test("dados indisponíveis não são inventados",()=>assert.match(analyze("Agenda",{tasks:[],bills:[]},"2027-01-01").answer,/Não consultei calendários/));
+test("financeiro não inclui contas pagas",()=>{const r=analyze("pagamento",{tasks:[],bills:[{description:"paga",due:"2026-12-30",paid_at:"2026-12-30"},{description:"vencida",due:"2026-12-31"}]},"2027-01-01");assert.match(r.answer,/Vencidas: 1/);assert.doesNotMatch(r.answer,/• paga/);});
+test("atividades concluídas não entram na lista",()=>{const r=analyze("tarefas",{tasks:[{title:"concluída",stage:4,due:"2026-12-01"},{title:"pendente",stage:1,due:"2026-12-31"}],bills:[]},"2027-01-01");assert.match(r.answer,/Atrasadas: 1/);assert.doesNotMatch(r.answer,/• concluída/);});
