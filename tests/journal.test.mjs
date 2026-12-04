@@ -1,0 +1,5 @@
+import test from "node:test";import assert from "node:assert/strict";import {event,fold,visible} from "../lib/journal.mjs";
+test("create and patch maintain version and preserve other fields",()=>{const rows=[event("1","a","create",0,{title:"A",stage:0}),event("2","a","patch",1,{stage:2})];assert.deepEqual(visible(rows),[{title:"A",stage:2,id:"a",version:2}]);});
+test("concurrent conflicting changes cannot overwrite the first successful mutation",()=>{const f=fold([event("1","a","create",0,{stage:0}),event("2","a","patch",1,{stage:1}),event("3","a","patch",1,{stage:4})]);assert.equal(f.operations.get("3"),"conflict");assert.equal(f.states.get("a").data.stage,1);});
+test("stable create and replay are idempotent, archived task not recreated",()=>{const a=event("1","a","create",0,{title:"A"});const rows=[a,a,event("2","a","archive",1,{}),event("3","a","create",0,{title:"B"})];assert.equal(visible(rows).length,0);assert.equal(fold(rows).operations.get("3"),"conflict");});
+test("malformed journal fails closed",()=>assert.throws(()=>fold([["x","a","create",0,"now","bad"]])));
