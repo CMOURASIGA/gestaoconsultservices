@@ -1,4 +1,5 @@
 import {randomUUID} from "node:crypto";
+import {planHeaders} from "../workspace-schema.mjs";
 const drive="https://www.googleapis.com/drive/v3",upload="https://www.googleapis.com/upload/drive/v3",sheets="https://sheets.googleapis.com/v4/spreadsheets";
 export async function google(token:string,url:string,init:RequestInit={}){const r=await fetch(url,{...init,headers:{Authorization:"Bearer "+token,...init.headers},cache:"no-store",signal:AbortSignal.timeout(15000)});if(!r.ok)throw Error("GOOGLE_STORAGE_"+r.status);return r;}
 const jsonBody=(body:unknown)=>({method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
@@ -10,11 +11,18 @@ export async function removePrivate(token:string,id:string){await google(token,d
 export const tabs=["Configuracoes","Contas","Atividades","Financeiro","Historico","Notificacoes","Conversas"] as const;
 export type Tab=typeof tabs[number];
 export const header=["operacao_id","registro_id","acao","versao_base","data_utc","dados_json"];
+export async function workspaceMetadata(token:string,id:string){const meta=await (await google(token,drive+"/files/"+encodeURIComponent(id)+"?fields=id,ownedByMe,shared,trashed,mimeType,appProperties")).json();if(meta.id!==id||meta.ownedByMe!==true||meta.shared!==false||meta.trashed!==false||meta.mimeType!=="application/vnd.google-apps.spreadsheet"||meta.appProperties?.nexus_workspace!=="v1")throw Error("WORKSPACE_NOT_PRIVATE");return meta;}
 export async function findWorkspace(token:string){const files=await listFiles(token,"drive","trashed = false and 'me' in owners and mimeType = 'application/vnd.google-apps.spreadsheet' and appProperties has { key='nexus_workspace' and value='v1' }");if(files.length>1)throw Error("DUPLICATE_WORKSPACE");return files[0]?.id||null;}
-export async function initWorkspace(token:string){const existing=await findWorkspace(token);if(existing)return existing;
-const created=await (await google(token,drive+"/files?fields=id",jsonBody({name:"Nexus - Dados pessoais e profissionais",mimeType:"application/vnd.google-apps.spreadsheet",appProperties:{nexus_workspace:"v1"}}))).json();const id=String(created.id);
-const meta=await (await google(token,sheets+"/"+encodeURIComponent(id)+"?fields=sheets(properties(sheetId,title) )".replaceAll(" ",""))).json();const old=meta.sheets?.[0]?.properties;if(!old)throw Error("WORKSPACE_INIT");
-await google(token,sheets+"/"+encodeURIComponent(id)+":batchUpdate",jsonBody({requests:[{updateSheetProperties:{properties:{sheetId:old.sheetId,title:tabs[0],gridProperties:{frozenRowCount:1}},fields:"title,gridProperties.frozenRowCount"}},...tabs.slice(1).map(title=>({addSheet:{properties:{title,gridProperties:{rowCount:1000,columnCount:6,frozenRowCount:1}}}}))]}));
-await google(token,sheets+"/"+encodeURIComponent(id)+"/values:batchUpdate",jsonBody({valueInputOption:"RAW",data:tabs.map(t=>({range:t+"!A1:F1",values:[header]}))}));return id;}
+export async function initWorkspace(token:string){let id=await findWorkspace(token);if(!id){const created=await (await google(token,drive+"/files?fields=id",jsonBody({name:"Nexus - Dados pessoais e profissionais",mimeType:"application/vnd.google-apps.spreadsheet",appProperties:{nexus_workspace:"v1",nexus_ready:"0"}}))).json();if(typeof created.id!=="string")throw Error("WORKSPACE_CREATE");id=created.id;if(await findWorkspace(token)!==id)throw Error("WORKSPACE_CREATE_CONFLICT");}
+const state=await workspaceMetadata(token,id),url=sheets+"/"+encodeURIComponent(id);const meta=await (await google(token,url+"?fields=sheets(properties(sheetId,title))")).json();const found:{sheetId:number;title:string}[]=(meta.sheets??[]).map((x:any)=>x.properties);if(!found.length)throw Error("WORKSPACE_INIT");
+if(state.appProperties?.nexus_ready==="1"){if(tabs.some(t=>!found.some(f=>f.title===t)))throw Error("WORKSPACE_SCHEMA_INVALID");return id;}
+const missing=tabs.filter(t=>!found.some(f=>f.title===t));if(missing.length){const requests=missing.map(title=>({addSheet:{properties:{title,gridProperties:{rowCount:1000,columnCount:6,frozenRowCount:1}}}}));await google(token,url+":batchUpdate",jsonBody({requests}));}
+// Initialization is recoverable, but never overwrite a nonempty or incompatible header.
+const ranges=new URLSearchParams();for(const t of tabs)ranges.append("ranges",t+"!A1:F2");const preview=await (await google(token,url+"/values:batchGet?"+ranges)).json();
+if(!Array.isArray(preview.valueRanges)||preview.valueRanges.length!==tabs.length)throw Error("WORKSPACE_SCHEMA_INVALID");
+const writes=planHeaders(tabs,header,preview.valueRanges.map((x:any)=>x.values??[]));
+if(writes.length)await google(token,url+"/values:batchUpdate",jsonBody({valueInputOption:"RAW",data:writes}));
+await google(token,drive+"/files/"+encodeURIComponent(id),{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({appProperties:{nexus_ready:"1"}})});
+return id;}
 export async function readRows(token:string,id:string,tab:Tab){const j=await (await google(token,sheets+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(tab+"!A1:F")+"?valueRenderOption=UNFORMATTED_VALUE")).json();const rows=j.values??[];if(JSON.stringify(rows[0])!==JSON.stringify(header))throw Error("WORKSPACE_SCHEMA_INVALID");if(rows.length>15001)throw Error("WORKSPACE_HISTORY_LIMIT");return rows.slice(1) as unknown[][];}
 export async function appendRows(token:string,id:string,tab:Tab,rows:unknown[][]){if(!rows.length)return;await google(token,sheets+"/"+encodeURIComponent(id)+"/values/"+encodeURIComponent(tab+"!A:F")+":append?valueInputOption=RAW&insertDataOption=INSERT_ROWS",jsonBody({majorDimension:"ROWS",values:rows}));}

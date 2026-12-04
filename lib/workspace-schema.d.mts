@@ -1,0 +1,1 @@
+export function planHeaders(tabs:readonly string[],header:string[],rows:unknown[][][]):{range:string;values:string[][]}[];
