@@ -1,10 +1,16 @@
-# Ativação piloto (privado)
-1. Criar PostgreSQL exclusivo (ex.: Neon Free), sem reutilizar bancos Commander/7Service. Conectar ao projeto Vercel nexus-gestao apenas em preview protegido. DATABASE_URL em variável secreta. Aplicar npm run db:migrate com DATABASE_URL do banco exclusivo e NEXUS_MIGRATE_CONFIRMED=yes. Não expor URL no chat ou Git.
-2. Configurar NEXUS_ORIGIN com origem HTTPS estável (preview da develop: https://nexus-gestao-git-develop-christians-projects-4954426e.vercel.app). Verificar proteção e callback no mesmo domínio.
-3. Criar projeto Google Cloud do produto; habilitar Gmail API, Calendar API e Tasks API; Google Auth Platform: consentimento externo de teste e usuários autorizados; criar OAuth Client ID Web Application com redirect exato NEXUS_ORIGIN/api/oauth/callback. GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET apenas Vercel. NEXUS_TOKEN_KEY: 32 bytes aleatórios base64 (openssl rand -base64 32). Não reutilizar segredo de outro produto. Teste externo do Google pode expirar refresh tokens em sete dias. Escopos Gmail podem exigir verificação/avaliação de segurança para comercialização.
-4. Validar migrações, isolamento de usuários e sessão, OAuth, acesso à origem, importação, desconexão, erros e consentimento. Não liberar escrita até aprovação e NEXUS_EXTERNAL_WRITES=true. Microsoft é opcional e requer Entra app próprio. Não há Apps Script.
-5. Antes de usar dados reais: revisão de RLS e role do servidor, proteção da hospedagem, privacidade e teste ponta a ponta. Não há aprovação comercial nesta entrega.
-Referências: https://developers.google.com/identity/protocols/oauth2/web-server ; https://vercel.com/integrations/neon .
-
-## Gate de segurança
-Migração 004 cria role NOLOGIN/NOBYPASSRLS e políticas por usuário. O servidor usa a conexão confiável para sessão e role restrita em transações de negócio. Aplicar em banco exclusivo com usuário de migração que possa criar e assumir role. A configuração NEXUS_LIVE_ENABLED deve ficar false até aplicação das quatro migrações, validação de isolamento e definição do preview privado. A API de diagnóstico verifica as quatro migrações antes de indicar disponibilidade.
+# Ativação do piloto | Google Sheets
+Vigente após DEC-004. Substitui integralmente o roteiro PostgreSQL. Nenhum banco, Neon, Supabase ou Apps Script é necessário.
+## Preparação do produto, uma única vez
+1. Projeto Google Cloud para Nexus, APIs Drive, Sheets, Gmail, Calendar e Tasks habilitadas.
+2. Tela de consentimento OAuth de teste, usuários de teste autorizados e cliente Web com callback exatamente NEXUS_ORIGIN/api/oauth/callback. Se o app estiver em teste externo, refresh tokens podem expirar em sete dias conforme as condições do Google. Comercialização com escopos Gmail pode exigir verificação adicional.
+3. Variáveis exclusivamente no servidor: NEXUS_ORIGIN, GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, NEXUS_TOKEN_KEY (32 bytes aleatórios base64). Não enviar segredos em chat, planilhas ou Git. NEXUS_LIVE_ENABLED=false até revisão e homologação em conta de teste. NEXUS_EXTERNAL_WRITES=false. NEXUS_ATLAS_GENERATIVE=false por padrão, sem custo de API.
+4. A origem será o ambiente privado de homologação escolhido quando o responsável autorizar um marco funcional. Não reativar deploy automático.
+## Validação integrada
+- Login principal Google e autorização drive.file/appdata; criação de arquivo privado exclusivo e recuperação após novo login.
+- Vincular contas adicionais, conceder módulos independentemente e conferir dados no Google de origem.
+- Criar atividade, alterar etapa, arquivar, importar novamente tarefa externa, reabrir em outro navegador, verificar conflitos de versão.
+- Importar CSV/XLSX sintético, conferir deduplicação, vencimentos, baixa e reabertura.
+- Consultar Atlas; verificar falhas/limites por provedor e que IA externa permanece desligada.
+- Testar duas identidades Google sem acesso cruzado; verificar rejeição de planilha compartilhada, logout, desconexão e expiração. Não compartilhar arquivos de persistência. Verificar inicialização interrompida e criação concorrente.
+- Envio de e-mails e criação de eventos permanecem bloqueados até mecanismo seguro de confirmação durável.
+Sem contas pessoais ou financeiros reais antes do GO técnico. Sem publicação nesta etapa.
