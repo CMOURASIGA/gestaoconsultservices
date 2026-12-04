@@ -1,4 +1,8 @@
-import test from "node:test";import assert from "node:assert/strict";import {sheetId,sourceRange} from "../lib/sheets-source.mjs";
+import test from "node:test";import assert from "node:assert/strict";import {sheetId,sourceRange,normalizeSourceRows} from "../lib/sheets-source.mjs";
 const id="Abcdefghijklmnop_123";
 test("only canonical Google Sheets URL or ID accepted",()=>{assert.equal(sheetId(id),id);assert.equal(sheetId("https://docs.google.com/spreadsheets/d/"+id+"/edit#gid=0"),id);for(const s of ["https://docs.google.com.evil.test/spreadsheets/d/"+id,"http://docs.google.com/spreadsheets/d/"+id,"https://evil.test/"+id,"https://docs.google.com:999/spreadsheets/d/"+id])assert.equal(sheetId(s),null);});
 test("source range escapes sheet names and caps size",()=>{assert.equal(sourceRange("João's 2027",2000,90),"'João''s 2027'!A1:AZ1002");assert.equal(sourceRange("Contas",10,5),"'Contas'!A1:E10");});
+
+test("Google numeric dates use serial days and amounts retain precision",()=>{const result=normalizeSourceRows([["due","amount"],[46392,1234.56]],{due:0,amount:1},"en_US");assert.equal(result[1][0],new Date(Date.UTC(1899,11,30)+46392*86400000).toISOString().slice(0,10));assert.equal(result[1][1],1234.56);});
+test("ambiguous foreign formatted date and currency rejected instead of guessing",()=>assert.deepEqual(normalizeSourceRows([["due","amount"],["01/02/2027","1.234"],["2027-01-02",10]],{due:0,amount:1},"en_US"),[["due","amount"],["",""],["2027-01-02",10]]));
+test("Brazilian date and currency text accepted; fractional serial rejected",()=>assert.deepEqual(normalizeSourceRows([["due","amount"],["01/02/2027","1.234,56"],[46000.5,10]],{due:0,amount:1},"pt_BR"),[["due","amount"],["01/02/2027","1.234,56"],["",10]]));

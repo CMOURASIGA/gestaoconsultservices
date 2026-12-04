@@ -13,6 +13,6 @@ if(b.tab===undefined)return json({title:meta.properties?.title??"Planilha",local
 if(!Number.isInteger(b.tab))return json({error:"INVALID_TAB"},400);
 const t=tabs.slice(0,100).find((x:any)=>x.sheetId===b.tab);if(!t)return json({error:"INVALID_TAB"},400);
 const range=sourceRange(t.title,t.gridProperties.rowCount,t.gridProperties.columnCount);
-const d=await (await google(token,url+"/values/"+encodeURIComponent(range)+"?valueRenderOption=FORMATTED_VALUE")).json();
+const d=await (await google(token,url+"/values/"+encodeURIComponent(range)+"?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER")).json();
 const rows=d.values??[];if(!Array.isArray(rows)||rows.length>1001||JSON.stringify(rows).length>1048576)return json({error:"SOURCE_TOO_LARGE"},413);
 return json({sheet:t.title,data:rows,limitedColumns:t.gridProperties.columnCount>52,locale:meta.properties?.locale??""});}catch{return json({error:"SOURCE_UNAVAILABLE_OR_NOT_AUTHORIZED"},403);}}
