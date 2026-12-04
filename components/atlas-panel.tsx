@@ -2,7 +2,7 @@
 import {useState,useRef,useEffect,type FormEvent} from "react";
 import {analyze,type AtlasData} from "../lib/atlas.mjs";
 import {SurfaceCard,SectionLabel,StatusPill} from "./ui/workspace-primitives";
-const presets=["Planeje meu dia","Quais atividades precisam de atenção?","Quais contas preciso pagar?","Quais e-mails preciso revisar?","Como está minha agenda?"];
+const presets=["Planeje meu dia","Quais atividades precisam de atenção?","Quais contas preciso pagar?","Quais são as receitas e despesas da competência atual?","Quais e-mails preciso revisar?","Como está minha agenda?"];
 type Turn={id?:string;when?:string;question:string;answer:string;skill:string;mode:string;notice?:string};
 export function AtlasPanel({data,demo=false,context,selection="all"}:{data:AtlasData;demo?:boolean;context?:string;selection?:string}){const [message,setMessage]=useState(""),[history,setHistory]=useState<Turn[]>([]),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[allowExternal,setAllowExternal]=useState(false),[saveHistory,setSaveHistory]=useState(false),[historyPartial,setHistoryPartial]=useState(false),[historyCount,setHistoryCount]=useState(0);const lock=useRef(false);
 async function loadHistory(){const r=await fetch("/api/atlas/history",{cache:"no-store"});if(!r.ok)throw Error();const d=await r.json();setHistory(h=>[...d.items,...h.filter(t=>!t.id)]);setHistoryPartial(d.partial);setHistoryCount(d.count);}
