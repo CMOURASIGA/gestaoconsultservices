@@ -1,5 +1,6 @@
 import {createHash,randomBytes,createCipheriv,createDecipheriv} from "node:crypto";
 import {cookies} from "next/headers";
+import {originAllowed} from "../session-state.mjs";
 
 export const random=()=>randomBytes(32).toString("base64url");
 export const hash=(v:string)=>createHash("sha256").update(v).digest("base64url");
@@ -9,4 +10,4 @@ export function seal(value:unknown){const iv=randomBytes(12),c=createCipheriv("a
 export function unseal<T>(v:string):T{const [iv,tag,data]=v.split(".").map(x=>Buffer.from(x,"base64url"));const d=createDecipheriv("aes-256-gcm",key(),iv);d.setAuthTag(tag);return JSON.parse(Buffer.concat([d.update(data),d.final()]).toString("utf8")) as T;}
 export function cookieOptions(maxAge:number){return {httpOnly:true,secure:origin().startsWith("https:"),sameSite:"lax" as const,path:"/",maxAge};}
 export async function userId(){return (await (await import("./session")).session())?.uid??null;}
-export function sameOrigin(req:Request){return req.headers.get("origin")===origin();}
+export function sameOrigin(req:Request){return originAllowed(req.headers.get("origin"),origin());}
