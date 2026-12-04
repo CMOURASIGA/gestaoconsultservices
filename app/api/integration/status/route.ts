@@ -1,4 +1,4 @@
 import {NextResponse} from "next/server";
-import {database} from "../../../../lib/server/db";
+import {pilotEnabled} from "../../../../lib/server/session";
 export const dynamic="force-dynamic";
-export async function GET(){const enabled=process.env.NEXUS_LIVE_ENABLED==="true",configuration=Boolean(process.env.DATABASE_URL&&process.env.NEXUS_ORIGIN&&Buffer.from(process.env.NEXUS_TOKEN_KEY||"","base64").length===32);let schema=false;if(enabled&&configuration){try{const q=await database().query("select count(*)::int as n from nexus_migrations where name in ('001_core.sql','002_actions.sql','003_sync.sql','004_runtime_rls.sql')");schema=q.rows[0]?.n===4;}catch{}}const base=enabled&&configuration&&schema;return NextResponse.json({configured:base,google:base&&Boolean(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET),microsoft:base&&Boolean(process.env.MICROSOFT_CLIENT_ID&&process.env.MICROSOFT_CLIENT_SECRET),mode:base?"pilot":"demo"},{headers:{"Cache-Control":"no-store"}});}
+export function GET(){const ready=pilotEnabled();return NextResponse.json({configured:ready,google:ready,microsoft:ready&&Boolean(process.env.MICROSOFT_CLIENT_ID&&process.env.MICROSOFT_CLIENT_SECRET),storage:"google-sheets",mode:ready?"pilot":"demo"},{headers:{"Cache-Control":"no-store"}});}
