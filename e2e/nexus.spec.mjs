@@ -28,7 +28,7 @@ test("login sends same-origin request and handles origin rejection without leavi
  await page.route("**/api/integration/status",r=>r.fulfill({json:{configured:true,google:true,mode:"pilot",canonicalOrigin:"http://localhost:3000"}}));
  await page.route("**/api/workspace",r=>r.fulfill({status:401,json:{error:"LOGIN_REQUIRED"}}));
  await page.route("**/api/oauth/start",async r=>{received=r.request().headers()["x-nexus-oauth"]==="1"&&r.request().method()==="POST";await r.fulfill({status:403,json:{error:"ORIGIN",canonicalOrigin:"http://localhost:3000"}});});
- await page.goto("/");await page.getByRole("button",{name:"Entrar com Google e preparar planilha privada"}).click();await expect(page.getByRole("alert")).toContainText("O navegador não confirmou a origem autorizada");expect(received).toBe(true);expect(new URL(page.url()).pathname).toBe("/");await expect(page.getByText("Ambiente demonstrativo")).toHaveCount(0);
+ await page.goto("/");await page.getByRole("button",{name:"Entrar com Google e preparar planilha privada"}).click();await expect(page.getByRole("alert").filter({hasText:"O navegador não confirmou a origem autorizada"})).toBeVisible();expect(received).toBe(true);expect(new URL(page.url()).pathname).toBe("/");await expect(page.getByText("Ambiente demonstrativo")).toHaveCount(0);
 });
 
 test("alternative host is normalized before exposing the login form",async({page})=>{
