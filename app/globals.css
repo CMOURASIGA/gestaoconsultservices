@@ -9,3 +9,5 @@ header{align-items:center;background:white;border:1px solid var(--border);border
 @media(min-width:1000px){.nexus-split.wide-calendar{grid-template-columns:minmax(0,1.8fr) minmax(240px,1fr)}}
 
 .mail-reader{padding-top:12px;min-width:0}.mail-frame{width:100%;height:clamp(360px,55vh,900px);border:1px solid var(--border);border-radius:6px;background:white}.mail-plain{overflow-wrap:anywhere;font-size:15px;line-height:1.6}.nexus-split>article{min-width:0}.nexus-live>main{min-width:0}
+
+.atlas-sheet-table{overflow:auto;max-height:340px;border:1px solid var(--border);border-radius:8px}.atlas-sheet-table table{border-collapse:collapse;width:100%;font-size:13px}.atlas-sheet-table th,.atlas-sheet-table td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--border);white-space:nowrap}.atlas-sheet-table th{background:var(--bg-muted);position:sticky;top:0;z-index:1}

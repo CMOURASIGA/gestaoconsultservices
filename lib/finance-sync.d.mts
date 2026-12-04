@@ -1,4 +1,4 @@
-export type SyncMap={description:number;amount:number;due:number;id:number;paid:number};
+export type SyncMap={description:number;amount:number;due:number;id:number;paid:number;headerRow?:number};
 export type SyncEntry={description:string;amount:number;due:string;sourceKey:string;paid:string|null};
 export function syncMapping(map:unknown,headers:unknown[]):{map:SyncMap;headers:Record<string,string>};
 export function syncRows(rows:unknown[][],map:SyncMap,locale:string,expected?:Record<string,string>):{entries:SyncEntry[];headers:Record<string,string>;map:SyncMap};
