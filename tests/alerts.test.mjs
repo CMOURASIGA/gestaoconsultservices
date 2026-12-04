@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import {alerts,syncCandidate} from "../lib/alerts.mjs";
+test("alerts exclude completed and paid, sort overdue first",()=>{const a=alerts([{id:"1",title:"done",stage:4,due:"2027-01-01"},{id:"2",title:"late",stage:1,due:"2026-12-31"}],[{id:"3",description:"paid",due:"2027-01-01",paid_at:"yes"},{id:"4",description:"soon",due:"2027-01-08"},{id:"5",description:"later",due:"2027-01-09"}],"2027-01-01");assert.deepEqual(a.map(x=>x.id),["task:2","bill:4"]);assert.equal(a[1].days,7);});
+test("sync maps stable external ID and valid date",()=>assert.deepEqual(syncCandidate({id:"list/task",title:"  Teste  ",when:"2027-01-01T00:00:00Z"}),{title:"Teste",ref:"tasks:list/task",due:"2027-01-01"}));
+test("sync rejects missing identity and normalizes invalid dates",()=>{assert.equal(syncCandidate({title:"A"}),null);assert.equal(syncCandidate({id:"A",title:"B",when:"2027-02-30"}).due,null);});
