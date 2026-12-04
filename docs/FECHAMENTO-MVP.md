@@ -1,0 +1,2 @@
+# Fechamento MVP | ciclo independente
+CRUD: edição de título, descrição, prazo e prioridade de atividades; cadastro e edição de contas pendentes, baixa/reabertura preservadas; conflito de versão. API de preferências e exportação JSON sem credenciais. Exportação não é backup integral: não inclui conexões, segredos, histórico Atlas nem journal; restauração automática ainda não habilitada. Sem deploy. Testes de regras adicionados; CI pendente.

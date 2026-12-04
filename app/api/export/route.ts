@@ -1,0 +1,4 @@
+import {NextResponse} from "next/server";
+import {userId} from "../../../lib/server/security";
+import {store} from "../../../lib/server/store";
+export async function GET(){try{const uid=await userId();if(!uid)return NextResponse.json({error:"LOGIN_REQUIRED"},{status:401});const db=await store(uid);const [tasks,bills,prefs]=await Promise.all([db.list("Atividades"),db.list("Financeiro"),db.list("Configuracoes")]);return NextResponse.json({format:"nexus-export-v1",created_at:new Date().toISOString(),tasks:tasks.map(t=>({title:t.title,description:t.description,stage:t.stage,due:t.due,priority:t.priority})),bills:bills.map(b=>({description:b.description,amount_cents:b.amount_cents,due:b.due,paid_at:b.paid_at})),preferences:prefs.find(x=>x.id==="preferences")??null},{headers:{"Cache-Control":"no-store","Content-Disposition":'attachment; filename="nexus-dados.json"'}});}catch{return NextResponse.json({error:"EXPORT_FAILED"},{status:503});}}

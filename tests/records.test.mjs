@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import {taskFields,billFields,preferences,defaults} from "../lib/records.mjs";
+test("partial task edit preserves other values and validates fields",()=>{assert.deepEqual(taskFields({title:" Nova ",priority:"high"},true),{title:"Nova",priority:"high"});assert.throws(()=>taskFields({stage:9},true));assert.throws(()=>taskFields({due:"2027-02-30"},true));});
+test("manual bill validates date and cents",()=>{assert.deepEqual(billFields({description:"Conta",due:"05/01/2027",amount:"1.234,56"}),{description:"Conta",due:"2027-01-05",amount_cents:123456});assert.throws(()=>billFields({description:"x",due:"2027-01-01",amount:"-2"}));});
+test("preferences enforce supported intervals and booleans",()=>{assert.deepEqual(preferences(defaults),defaults);assert.throws(()=>preferences({...defaults,days:2}));assert.throws(()=>preferences({...defaults,autoRefresh:"true"}));});
