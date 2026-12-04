@@ -1,0 +1,1 @@
+import type {LedgerEntry} from "./finance-ledger.mjs";export function reportRows(entries:LedgerEntry[],month:string,today:string):(string|number)[][];export function reportXlsx(rows:(string|number)[][]):Uint8Array<ArrayBuffer>;
