@@ -1,0 +1,1 @@
+export type MessageAnalysis={category:string;label:string;partial:boolean;signals:string[];amounts:{cents:number;evidence:string}[];dates:{date:string;evidence:string}[];draft:string};export function analyzeMessage(input:{subject?:unknown;text?:unknown;partial?:boolean}):MessageAnalysis;
