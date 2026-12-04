@@ -1,0 +1,1 @@
+export function mappedCsv(rows:unknown[][],map:{description:number;amount:number;due:number;id:number}):string;

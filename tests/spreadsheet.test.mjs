@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import {mappedCsv} from "../lib/spreadsheet.mjs";import {parseFinanceCsv} from "../lib/finance.mjs";
+test("map Excel columns and date cells",()=>{const csv=mappedCsv([["Venc","Despesa","R$","ID"],[new Date("2027-01-05T00:00:00Z"),"Conta; A",1234.56,"abc"]],{description:1,amount:2,due:0,id:3});const p=parseFinanceCsv(csv);assert.equal(p.items[0].amount,123456);assert.equal(p.items[0].due,"2027-01-05");assert.equal(p.items[0].description,"Conta; A");assert.equal(p.errors.length,0);});
+test("reject duplicate mapping",()=>assert.throws(()=>mappedCsv([["A","B","C"],[1,2,3]],{description:0,amount:0,due:2,id:-1})));
+test("reject fractional cents without silent rounding",()=>{const p=parseFinanceCsv(mappedCsv([["A","B","C"],["Conta",1.001,"2027-01-01"]],{description:0,amount:1,due:2,id:-1}));assert.equal(p.errors.length,1);});
