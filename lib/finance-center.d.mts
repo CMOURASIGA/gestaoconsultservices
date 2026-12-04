@@ -1,0 +1,1 @@
+export function centerField(v:unknown):string;export function centerKey(v:unknown):string;
