@@ -1,0 +1,36 @@
+name: Nexus database checks
+on:
+  push:
+    branches: [develop]
+    paths: ['database/**','scripts/**','lib/server/**','app/api/**','.github/workflows/nexus-db.yml','package.json']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  postgres-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: nexus_test
+          POSTGRES_PASSWORD: nexus_test_fixture
+          POSTGRES_DB: nexus_disposable
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U nexus_test -d nexus_disposable"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://nexus_test:nexus_test_fixture@localhost:5432/nexus_disposable
+      NEXUS_MIGRATE_CONFIRMED: 'yes'
+      NEXUS_TEST_DATABASE: disposable
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run db:migrate
+      - run: npm run db:migrate
+      - run: node scripts/test-db.mjs

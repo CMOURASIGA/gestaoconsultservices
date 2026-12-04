@@ -5,3 +5,6 @@
 4. Validar migrações, isolamento de usuários e sessão, OAuth, acesso à origem, importação, desconexão, erros e consentimento. Não liberar escrita até aprovação e NEXUS_EXTERNAL_WRITES=true. Microsoft é opcional e requer Entra app próprio. Não há Apps Script.
 5. Antes de usar dados reais: revisão de RLS e role do servidor, proteção da hospedagem, privacidade e teste ponta a ponta. Não há aprovação comercial nesta entrega.
 Referências: https://developers.google.com/identity/protocols/oauth2/web-server ; https://vercel.com/integrations/neon .
+
+## Gate de segurança
+Migração 004 cria role NOLOGIN/NOBYPASSRLS e políticas por usuário. O servidor usa a conexão confiável para sessão e role restrita em transações de negócio. Aplicar em banco exclusivo com usuário de migração que possa criar e assumir role. A configuração NEXUS_LIVE_ENABLED deve ficar false até aplicação das quatro migrações, validação de isolamento e definição do preview privado. A API de diagnóstico verifica as quatro migrações antes de indicar disponibilidade.
