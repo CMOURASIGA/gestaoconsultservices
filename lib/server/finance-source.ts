@@ -1,0 +1,12 @@
+import {requireSession} from "./session";
+import {credentials,listConnections} from "./connections";
+import {refresh} from "./oauth";
+import {unseal} from "./security";
+import {stableId} from "./store";
+import {eligibleAccount,validPickerGrant} from "../picker-account.mjs";
+import {google} from "./google-storage";
+import {sourceRange} from "../sheets-source.mjs";
+const driveScope="https://www.googleapis.com/auth/drive.file";
+type Session=Awaited<ReturnType<typeof requireSession>>;
+export async function financeToken(s:Session,account:string,grant:unknown){const primary=stableId("google:"+s.subject);if(grant!==undefined&&grant!==""){if(typeof grant!=="string"||grant.length>16000)throw Error("PICKER_GRANT_EXPIRED");const g=unseal<{kind:string;uid:string;sid:string;account:string;token:string;expires:number}>(grant);if(!validPickerGrant(g,s)||g.account!==account||!eligibleAccount(primary,await listConnections(s.uid),account))throw Error("PICKER_GRANT_EXPIRED");return g.token;}if(account===primary)return s.token.access_token;const c=await credentials(s.uid,account);if(c.value.provider!=="google"||c.value.enabled.finance!==true||!String(c.value.token.scope||"").split(" ").includes(driveScope))throw Error("FINANCE_CONSENT_REQUIRED");const token=await refresh("google",c.value.token);if(!String(token.scope||"").split(" ").includes(driveScope))throw Error("FINANCE_CONSENT_REQUIRED");return token.access_token;}
+export async function readFinanceSource(token:string,id:string,tab:number){const url="https://sheets.googleapis.com/v4/spreadsheets/"+encodeURIComponent(id);const meta=await (await google(token,url+"?fields=spreadsheetId,properties(title,locale),sheets(properties(sheetId,title,sheetType,gridProperties(rowCount,columnCount)))")).json();if(meta.spreadsheetId!==id)throw Error("INVALID_SOURCE");const t=(meta.sheets??[]).map((x:any)=>x.properties).find((x:any)=>x.sheetId===tab&&x.sheetType==="GRID"&&x.gridProperties);if(!t)throw Error("INVALID_TAB");const range=sourceRange(t.title,t.gridProperties.rowCount,t.gridProperties.columnCount);const d=await (await google(token,url+"/values/"+encodeURIComponent(range)+"?valueRenderOption=UNFORMATTED_VALUE&dateTimeRenderOption=SERIAL_NUMBER")).json(),rows=d.values??[];if(!Array.isArray(rows)||rows.length>1001||Buffer.byteLength(JSON.stringify(rows))>1048576)throw Error("SOURCE_TOO_LARGE");return {rows,title:String(meta.properties?.title||"Planilha").slice(0,200),sheet:String(t.title),locale:String(meta.properties?.locale||"")};}

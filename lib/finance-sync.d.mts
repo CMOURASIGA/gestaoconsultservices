@@ -1,0 +1,6 @@
+export type SyncMap={description:number;amount:number;due:number;id:number;paid:number};
+export type SyncEntry={description:string;amount:number;due:string;sourceKey:string;paid:string|null};
+export function syncMapping(map:unknown,headers:unknown[]):{map:SyncMap;headers:Record<string,string>};
+export function syncRows(rows:unknown[][],map:SyncMap,locale:string,expected?:Record<string,string>):{entries:SyncEntry[];headers:Record<string,string>;map:SyncMap};
+export function planSync(entries:SyncEntry[],existing:({id:string;version:number}&Record<string,any>)[],source:string,idFor:(key:string)=>string,legacyIdFor:(key:string)=>string):{changes:{id:string;action:"create"|"patch";base:number;data:Record<string,unknown>}[];conflicts:{description:string;reason:string}[];missing:{description:string;due:string}[];unchanged:number;created:number;updated:number};
+export function financeMonth<T extends {due:string;paid_at?:string|null}>(bills:T[],month:string,today:string):{pending:T[];today:T[];late:T[];paid:T[];due:T[]};
