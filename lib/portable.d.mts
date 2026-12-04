@@ -1,0 +1,1 @@
+export function portableData(b:unknown):{tasks:{id:string;data:Record<string,unknown>}[];bills:{id:string;data:Record<string,unknown>}[]};

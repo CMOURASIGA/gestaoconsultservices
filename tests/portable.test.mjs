@@ -1,0 +1,4 @@
+import test from "node:test";import assert from "node:assert/strict";import {portableData} from "../lib/portable.mjs";
+const id="00000000-0000-4000-8000-000000000000";const fixture={format:"nexus-export-v1",tasks:[{id,title:"T",stage:2,connection_id:"secret",external_ref:"private"}],bills:[{id,description:"B",due:"2027-01-05",amount_cents:123,paid_at:null}]};
+test("restore preserves IDs and cents but strips foreign account references",()=>{const r=portableData(fixture);assert.equal(r.tasks[0].id,id);assert.equal(r.tasks[0].data.connection_id,null);assert.equal(r.tasks[0].data.external_ref,null);assert.equal(r.bills[0].data.amount_cents,123);});
+test("invalid or duplicate identifiers reject entire payload",()=>{assert.throws(()=>portableData({...fixture,tasks:[...fixture.tasks,...fixture.tasks]}));assert.throws(()=>portableData({...fixture,bills:[{...fixture.bills[0],amount_cents:1.2}]}));});
